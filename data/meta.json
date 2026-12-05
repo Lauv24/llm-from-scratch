@@ -1,0 +1,14 @@
+{
+  "dataset": "roneneldan/TinyStories (TinyStoriesV2-GPT4), CDLA-Sharing-1.0",
+  "train_bytes": 209099880,
+  "valid_bytes": 22435702,
+  "train_stories": 256006,
+  "valid_stories": 27629,
+  "vocab_size": 4096,
+  "eot_id": 4095,
+  "train_tokens": 51137886,
+  "val_tokens": 5484243,
+  "bytes_per_token": 4.089,
+  "tokenizer_train_mb": 20.0,
+  "tokenizer_train_seconds": 21.7
+}

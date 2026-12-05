@@ -1,0 +1,24 @@
+[
+  {
+    "run": "gpt2_6L",
+    "iter": 7500,
+    "tokens_scored": 5484032,
+    "val_loss_full": 1.7688,
+    "perplexity": 5.864,
+    "bits_per_byte": 0.6238,
+    "val_bytes_per_token": 4.091,
+    "seconds": 183.3,
+    "device": "cuda"
+  },
+  {
+    "run": "modern_6L",
+    "iter": 7500,
+    "tokens_scored": 5484032,
+    "val_loss_full": 1.7174,
+    "perplexity": 5.57,
+    "bits_per_byte": 0.6057,
+    "val_bytes_per_token": 4.091,
+    "seconds": 155.1,
+    "device": "cuda"
+  }
+]

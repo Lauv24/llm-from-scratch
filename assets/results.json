@@ -1,0 +1,55 @@
+{
+  "runs": [
+    {
+      "run": "gpt2_6L",
+      "flavour": "gpt2",
+      "params_total": 3492288,
+      "params_non_embedding": 2656704,
+      "tokens_seen": 61440000,
+      "final_iter": 7500,
+      "final_val_loss": 1.7901,
+      "best_val_loss": 1.7901,
+      "best_iter": 7500,
+      "best_val_perplexity": 5.990051441578013,
+      "train_hours_logged": 3.93,
+      "median_tok_per_s": 4221.0,
+      "gpu": "NVIDIA GeForce MX330",
+      "torch": "2.7.1+cu118"
+    },
+    {
+      "run": "modern_6L",
+      "flavour": "modern",
+      "params_total": 3443136,
+      "params_non_embedding": 2656704,
+      "tokens_seen": 61440000,
+      "final_iter": 7500,
+      "final_val_loss": 1.7392,
+      "best_val_loss": 1.7392,
+      "best_iter": 7500,
+      "best_val_perplexity": 5.692787370597673,
+      "train_hours_logged": 6.55,
+      "median_tok_per_s": 2844.0,
+      "gpu": "NVIDIA GeForce MX330",
+      "torch": "2.7.1+cu118"
+    }
+  ],
+  "baselines": {
+    "uniform": 8.317766166719343,
+    "unigram": 5.938102575499437,
+    "bigram_add0.01": 3.596964566381483
+  },
+  "data": {
+    "dataset": "roneneldan/TinyStories (TinyStoriesV2-GPT4), CDLA-Sharing-1.0",
+    "train_bytes": 209099880,
+    "valid_bytes": 22435702,
+    "train_stories": 256006,
+    "valid_stories": 27629,
+    "vocab_size": 4096,
+    "eot_id": 4095,
+    "train_tokens": 51137886,
+    "val_tokens": 5484243,
+    "bytes_per_token": 4.089,
+    "tokenizer_train_mb": 20.0,
+    "tokenizer_train_seconds": 21.7
+  }
+}

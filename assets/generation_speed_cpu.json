@@ -1,0 +1,8 @@
+{
+  "with_cache": 88.5,
+  "without_cache": 26.9,
+  "speedup": 3.29,
+  "run": "modern_6L",
+  "device": "cpu",
+  "tokens": 200
+}

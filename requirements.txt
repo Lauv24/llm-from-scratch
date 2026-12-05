@@ -1,0 +1,8 @@
+# PyTorch: for Pascal GPUs (e.g. GeForce MX330, sm_61) use the CUDA 12.6 wheels, torch < 2.15:
+#   pip install "torch<2.15" --index-url https://download.pytorch.org/whl/cu126
+# CPU only: pip install torch
+torch
+numpy
+regex
+matplotlib
+pytest

@@ -1,0 +1,8 @@
+{
+  "with_cache": 1.7,
+  "without_cache": 1.6,
+  "speedup": 1.06,
+  "run": "modern_6L",
+  "device": "cuda",
+  "tokens": 200
+}

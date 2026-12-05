@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+# data: downloadable with prepare_data.py (tokenizer.json and meta.json are kept)
+data/*.txt
+data/*.bin
+# training state: keep only the final model weights (runs/<name>/ckpt.pt)
+runs/*/last.pt
+runs/*_backup*/
+runs/*_attempt*/
+runs/*.log
+# machine-specific helper (contains local paths)
+run_modern_resume.ps1
