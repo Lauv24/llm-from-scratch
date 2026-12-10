@@ -16,7 +16,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-COLORS = ["#2a6fdb", "#e0703b", "#3a9e5f", "#8a5cc7"]
+COLORS = ["#0d0d0d", "#ff6a13", "#5c5c5c", "#c2410c"]  # ink and saffron, matching docs/ (the live page)
+plt.rcParams.update({"font.family": ["DejaVu Sans"], "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": "#0d0d0d", "axes.labelcolor": "#5c5c5c", "xtick.color": "#5c5c5c",
+                     "ytick.color": "#5c5c5c", "axes.titleweight": "bold", "axes.titlelocation": "left",
+                     "axes.titlesize": 12, "figure.facecolor": "white"})
 
 
 def read_log(name):
@@ -47,12 +51,12 @@ def main():
         c = COLORS[i % len(COLORS)]
         for axis in (ax, zx):
             if train:
-                axis.plot(*zip(*train), color=c, alpha=0.35, lw=1, label=f"{label} train (smoothed)")
+                axis.plot(*zip(*train), color=c, alpha=0.22, lw=1, label=f"{label} train (smoothed)")
             if val:
-                axis.plot(*zip(*val), color=c, lw=2, marker="o", ms=3, label=f"{label} validation")
+                axis.plot(*zip(*val), color=c, lw=2.4 if i else 1.8, marker="o", ms=2.5, label=f"{label} validation")
         if val:  # label the final validation loss in the zoomed panel
             x, y = val[-1]
-            zx.annotate(f"{y:.3f}", (x, y), textcoords="offset points", xytext=(4, 4), fontsize=8, color=c)
+            zx.annotate(f"{y:.3f}", (x, y), textcoords="offset points", xytext=(4, 4), fontsize=9, color=c, fontweight="bold")
     if a.baseline:
         ax.axhline(a.baseline, color="#888", ls="--", lw=1, label=f"bigram count baseline ({a.baseline:.2f})")
     lo = min(v for _, val in logs for _, v in val)
@@ -67,7 +71,8 @@ def main():
     zx.set_title("Zoom: last two thirds of training")
     for axis in (ax, zx):
         axis.set_xlabel("training tokens (millions)")
-        axis.grid(alpha=0.25)
+        axis.grid(axis="y", color="#e6e6e6", lw=0.8)
+        axis.spines["bottom"].set_linewidth(1.6)
     ax.set_ylabel("cross-entropy loss (nats / token)")
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     fig.tight_layout()

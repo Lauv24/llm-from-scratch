@@ -1,5 +1,9 @@
 # LLM from scratch: a GPT trained on a 2 GB laptop GPU
 
+![Every word is a guess: the model writing one token at a time, with its top five guesses for one word](assets/header.svg)
+
+**[Try it live in your browser](https://lauv24.github.io/llm-from-scratch/)**: the trained model runs on the page, written again in plain JavaScript (no libraries), and shows its top guesses for every token as it writes.
+
 A small GPT-style language model built from first principles in Python and PyTorch: a hand-written byte-level BPE tokenizer, a decoder-only transformer, a training loop and a text generator. No Hugging Face `transformers`, no `nn.MultiheadAttention`, no `nn.TransformerDecoder`: attention, LayerNorm, RMSNorm, RoPE, GELU and SwiGLU are written out by hand and unit-tested against PyTorch's reference implementations.
 
 It was trained on [TinyStories](https://arxiv.org/abs/2305.07759) on an **NVIDIA GeForce MX330 (2 GB)** laptop GPU, twice: once as a **GPT-2-style** model and once as a **modern (LLaMA-style)** model with the same size, data and settings, to measure what the newer architecture choices are worth.
@@ -67,14 +71,17 @@ Shared by both: pre-norm residual blocks, causal masking, **weight tying** (the 
 | [`llm/model.py`](llm/model.py) | Attention, LayerNorm, RMSNorm, RoPE, GELU MLP, SwiGLU, blocks, GPT, AdamW parameter groups, sampling with temperature / top-k and a KV cache. |
 | [`prepare_data.py`](prepare_data.py) | Downloads TinyStories (first 200 MB of the train file + the official validation file), trains the tokenizer and writes `train.bin` / `val.bin`. |
 | [`train.py`](train.py) | Training loop: random 256-token windows, AdamW, warmup + cosine learning-rate decay, gradient clipping, gradient accumulation, fixed-batch validation, checkpoints, `--resume`, CSV log, a sample at every evaluation. |
-| [`generate.py`](generate.py) | Generate text from a checkpoint. |
+| [`generate.py`](generate.py) | Generate text from a checkpoint; `--guesses` shows token boundaries and the candidates the model weighed. |
 | [`eval_full.py`](eval_full.py) | Scores trained models on the entire validation set. |
 | [`baselines.py`](baselines.py) | Count-based unigram and bigram models on the same tokens, as a reference point. |
 | [`bench.py`](bench.py) | Measures training speed and GPU memory for a model size. |
 | [`bench_generate.py`](bench_generate.py) | Measures generation speed with and without the KV cache. |
 | [`progress.py`](progress.py) | Live progress bar for a training run. |
 | [`plot.py`](plot.py), [`make_report.py`](make_report.py) | Loss chart, results table and samples in [`assets/`](assets/), all generated from the run logs. |
-| [`tests/`](tests/) | 29 tests (see below). |
+| [`export_web.py`](export_web.py) | Exports the model (float16), tokenizer, run logs and a word-embedding map for the web page. |
+| [`docs/`](docs/) | The live page (GitHub Pages): [`docs/js/gpt.js`](docs/js/gpt.js) is the tokenizer and transformer in JavaScript, run in a Web Worker. |
+| [`make_header.py`](make_header.py) | Draws the animated header above from a real `--guesses` run. |
+| [`tests/`](tests/) | 33 tests (see below). |
 
 ---
 
@@ -153,11 +160,12 @@ On the CPU, the KV cache works as intended: each new token only processes one po
 ## Tests
 
 ```
-pytest tests     # 29 passed
+pytest tests     # 33 passed (the 4 browser tests need Node.js)
 ```
 
 - **Tokenizer:** encode→decode returns the original text for English, Unicode, emoji, numbers and odd whitespace; merges compress text; the special token works and can be disabled; the fast trainer learns exactly the same merges as the naive algorithm; save/load gives identical encodings.
 - **Model:** attention output shapes; the hand-written attention equals `torch.nn.functional.scaled_dot_product_attention`; **changing a future token never changes earlier outputs** (causal mask); LayerNorm/RMSNorm equal PyTorch's formulas; RoPE scores depend only on relative position; the loss at initialisation is close to ln(vocab); weight tying shares memory; **KV-cache generation gives the same tokens as recomputing everything**; each model can memorise one batch (a standard sanity check); the two variants have matching parameter counts.
+- **Browser model:** the JavaScript tokenizer gives the same ids as the Python one (Unicode, emoji, contractions, odd whitespace, the special token); its next-token logits match PyTorch to within 0.002 on the same float16 weights; float16 keeps the model's top guesses; the exported weights match the checkpoint.
 
 ## How to run
 
@@ -183,10 +191,15 @@ python train.py --name modern_6L --flavour modern --batch_size 16 --grad_accum 2
 # 5. Generate (the two trained models are included in runs/*/ckpt.pt, 14 MB each,
 #    with the tokenizer in data/tokenizer.json, so this works right after step 1, without training)
 python generate.py --run modern_6L --prompt "Once upon a time" --temperature 0.8 --top_k 50
+python generate.py --run modern_6L --guesses     # alternate tokens underlined, plus the top-5 candidates
 
 # 6. Rebuild the chart, results and samples in assets/
 python make_report.py gpt2_6L modern_6L
 python eval_full.py gpt2_6L modern_6L    # full validation-set scores
+
+# 7. Rebuild the web page's model and data, and the README header
+python export_web.py && python make_header.py
+python -m http.server -d docs 8000      # then open http://localhost:8000
 ```
 
 ## What I learned
