@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM from scratch: every word is a guess</title>
+<meta name="description" content="A 3.4M-parameter GPT written by hand in PyTorch and trained on a 2 GB laptop GPU, running live in your browser.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="wrap">
+<header class="topbar"><span>llm-from-scratch</span>
+ <nav><a href="#write">write</a><a href="#race">results</a><a class="wide" href="#how">how</a><a class="wide" href="#learned">learned</a><a href="https://github.com/Lauv24/llm-from-scratch">github</a></nav></header>
+
+<section class="hero" id="write">
+ <div class="kicker reveal">A GPT built by hand · trained on a 2 GB laptop GPU</div>
+ <h1><span class="ln"><span>Every word</span></span><span class="ln"><span>is a <span class="slot"><span class="reel"><span>choice</span><span>bet</span><span>pick</span><span>guess.</span></span></span></span></span></h1>
+ <p class="lede reveal">This model writes one token at a time. Before each one it ranks every token it knows and picks from the top. What you see below is the <b>real model running in your browser</b>: every guess list is computed live.</p>
+
+ <div class="writer">
+  <div>
+   <div class="controls" id="controls">
+    <form class="own" id="own"><input id="ownIn" maxlength="160" placeholder="or start your own story…" aria-label="Your own prompt"><button>write</button></form>
+   </div>
+   <div class="page" id="page" aria-live="polite"></div>
+   <div class="meta"><span>model <b id="mrun">modern_6L</b></span><span>temperature <b>0.8</b></span><span>top-k <b>50</b></span><span>seed <b id="mseed">-</b></span><span>token <b id="tn">0</b></span><button id="again" type="button">write again</button></div>
+  </div>
+  <div class="panel">
+   <div class="h"><span>next token</span><span>probability</span></div>
+   <div class="ctx" id="ctx"></div>
+   <div id="cands"><div class="loading" id="loading"><div class="bar"><i id="lbar"></i></div><p id="ltext">Loading the model…</p></div></div>
+   <div class="why" id="why"></div>
+  </div>
+ </div>
+
+ <div class="nums" id="nums"></div>
+</section>
+
+<section class="sec" id="race">
+ <div class="kicker reveal">Results</div>
+ <h2 class="reveal">Two models. Same data. <em>One learns faster.</em></h2>
+ <p class="lede reveal" id="raceLede">Same size, data, settings and seed; only the design differs.</p>
+ <div class="race">
+  <div class="chart" id="chart"><svg id="axes" viewBox="0 0 900 420" aria-label="Validation loss of both models during training"></svg><div class="lines"><svg id="lines" viewBox="0 0 900 420" aria-hidden="true"></svg></div></div>
+  <div class="legend"><div><i></i><span><b id="lg">-</b>GPT-2 style</span></div><div><i class="hot"></i><span><b id="lm">-</b>modern</span></div>
+   <div class="stepnow">validation loss at step <span id="sn">0</span></div></div>
+ </div>
+</section>
+
+<section class="sec" id="how">
+ <div class="kicker reveal">How a guess is made</div>
+ <h2 class="reveal">Three words in. <em>One guess out.</em></h2>
+ <div class="flow" id="flow"><i class="rider" id="rider"></i>
+  <div class="stage"><div class="nm">Text<small>what you type</small></div><div class="bd said">Lily wanted to</div></div>
+  <div class="stage"><div class="nm">Tokens<small>hand-written BPE, 4,096</small></div><div class="bd"><div class="tiles" id="tiles"></div></div></div>
+  <div class="stage"><div class="nm">Embedding<small>192 numbers per token</small></div><div class="bd"><div class="vec" id="vec"></div><div class="cap">first 32 of the 192 learned numbers for “ to”</div></div></div>
+  <div class="stage"><div class="nm">6 blocks<small>attention + SwiGLU, RoPE</small></div><div class="bd"><div class="blocks" id="blocks"></div></div></div>
+  <div class="stage"><div class="nm">Guess<small>probability of every token</small></div><div class="bd probs" id="probs"></div></div>
+ </div>
+</section>
+
+<section class="sec" id="learned">
+ <div class="kicker reveal">What it learned</div>
+ <h2 class="reveal">Nobody told it that <em>Lily</em> and <em>Mia</em> are both names.</h2>
+ <div class="learned">
+  <div class="sky" id="sky"></div>
+  <div><div class="groups" id="groups"></div>
+   <p class="note">Each dot is a word's learned embedding, laid out so that distance follows the model's own similarity. The groups are labelled by hand; the positions come from the model. <span id="odd"></span></p></div>
+ </div>
+</section>
+
+<section class="sec" id="cli">
+ <div class="kicker reveal">In the terminal</div>
+ <h2 class="reveal">The same view, <em>in your shell.</em></h2>
+ <div class="term" id="term"></div>
+</section>
+
+<footer class="foot"><span>llm-from-scratch · written and trained by hand</span><a href="https://github.com/Lauv24/llm-from-scratch">source on GitHub</a></footer>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
